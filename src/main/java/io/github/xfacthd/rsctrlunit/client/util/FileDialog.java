@@ -7,17 +7,17 @@ import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
-import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
+// TODO: replace with custom in-game file dialog
 public final class FileDialog {
     public static void openFileDialog(
             Screen screen, LastPathStorage lastPathStorage, String title, Filter filter, boolean save, Consumer<Path> action
     ) {
-        String path = lastPathStorage.getAsTinyFDString();
+        /*String path = lastPathStorage.getAsTinyFDString();
         openFileDialogAsync(path, title, filter, save)
                 .thenAcceptAsync(filePath -> {
                     // Make sure the screen that requested the file dialog is still the active one
@@ -34,10 +34,10 @@ public final class FileDialog {
                 .exceptionally(ex -> {
                     RedstoneControllerUnit.LOGGER.error("Encountered an error while opening file chooser", ex);
                     return null;
-                });
+                });*/
     }
 
-    private static CompletableFuture<@Nullable String> openFileDialogAsync(String path, String title, Filter filter, boolean save) {
+    /*private static CompletableFuture<@Nullable String> openFileDialogAsync(String path, String title, Filter filter, boolean save) {
         return CompletableFuture.supplyAsync(() -> {
             try (MemoryStack stack = MemoryStack.stackPush()) {
                 PointerBuffer filterBuffer = stack.mallocPointer(filter.filters.length);
@@ -53,7 +53,7 @@ public final class FileDialog {
                 }
             }
         }, Util.backgroundExecutor());
-    }
+    }*/
 
     public record Filter(String[] filters, String filderDesc) { }
 

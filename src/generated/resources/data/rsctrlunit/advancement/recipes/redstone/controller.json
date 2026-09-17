@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "rsctrlunit:controller"
+        "recipes": "rsctrlunit:controller"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

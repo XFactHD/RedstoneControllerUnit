@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "rsctrlunit:programmer"
+        "recipes": "rsctrlunit:programmer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

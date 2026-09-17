@@ -8,32 +8,32 @@ import io.github.xfacthd.rsctrlunit.common.datagen.provider.RCULanguageProvider;
 import io.github.xfacthd.rsctrlunit.common.datagen.provider.RCULootTableProvider;
 import io.github.xfacthd.rsctrlunit.common.datagen.provider.RCURecipeProvider;
 import io.github.xfacthd.rsctrlunit.common.datagen.provider.RCUSpriteSourceProvider;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
-import java.util.concurrent.CompletableFuture;
-
-@EventBusSubscriber(modid = RedstoneControllerUnit.MOD_ID)
+@Mod(value = RedstoneControllerUnit.MOD_ID, dist = Dist.CLIENT)
 public final class GeneratorHandler {
-    private GeneratorHandler() { }
+    public GeneratorHandler(IEventBus modBus) {
+        modBus.addListener(GeneratorHandler::onGatherData);
+    }
 
-    @SubscribeEvent
-    static void onGatherData(final GatherDataEvent.Client event) {
-        DataGenerator generator = event.getGenerator();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-        PackOutput output = generator.getPackOutput();
+    private static void onGatherData(final GatherDataEvent.Client event) {
+        event.createReloadableRegistryObjects(
+                new RegistrySetBuilder()
+                        .add(RecipeProvider.asBootstrap(RCURecipeProvider::new))
+                        .add(Registries.LOOT_TABLE, RCULootTableProvider.create())
+        );
 
-        generator.addProvider(true, new RCUSpriteSourceProvider(output, lookupProvider));
-        generator.addProvider(true, new RCUBlockStateProvider(output));
-        generator.addProvider(true, new RCUItemModelProvider(output));
-        generator.addProvider(true, new RCULanguageProvider(output));
+        event.createProvider(RCUSpriteSourceProvider::new);
+        event.createProvider(RCUBlockStateProvider::new);
+        event.createProvider(RCUItemModelProvider::new);
+        event.createProvider(RCULanguageProvider::new);
 
-        generator.addProvider(true, new RCUBlockTagsProvider(output, lookupProvider));
-        generator.addProvider(true, new RCURecipeProvider.Runner(output, lookupProvider));
-        generator.addProvider(true, new RCULootTableProvider(output, lookupProvider));
+        event.createProvider(RCUBlockTagsProvider::new);
     }
 }

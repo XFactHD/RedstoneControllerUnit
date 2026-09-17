@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "rsctrlunit:memory_card"
+        "recipes": "rsctrlunit:memory_card"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

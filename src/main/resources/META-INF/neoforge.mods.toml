@@ -8,7 +8,7 @@ issueTrackerURL="https://github.com/XFactHD/RedstoneControllerUnit"
     version="${mod_version}"
     displayName="RedstoneControllerUnit"
     #displayURL="https://www.curseforge.com/minecraft/mc-mods/rsctrlunit"
-    logoFile="logo.png"
+    iconFile="icon.png"
     authors="XFactHD"
     description=''''''
 

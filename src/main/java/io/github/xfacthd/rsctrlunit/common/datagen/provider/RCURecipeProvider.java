@@ -1,20 +1,18 @@
 package io.github.xfacthd.rsctrlunit.common.datagen.provider;
 
 import io.github.xfacthd.rsctrlunit.common.RCUContent;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.common.Tags;
 
-import java.util.concurrent.CompletableFuture;
-
 public final class RCURecipeProvider extends RecipeProvider {
-    private RCURecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    public RCURecipeProvider(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
+        super(recipeOutput, advancementOutput);
     }
 
     @Override
@@ -70,21 +68,5 @@ public final class RCURecipeProvider extends RecipeProvider {
                 .define('S', Items.STONE_SLAB)
                 .unlockedBy("has_comparator", has(Items.COMPARATOR))
                 .save(output);
-    }
-
-    public static final class Runner extends RecipeProvider.Runner {
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
-        }
-
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new RCURecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "RCU Recipes";
-        }
     }
 }
