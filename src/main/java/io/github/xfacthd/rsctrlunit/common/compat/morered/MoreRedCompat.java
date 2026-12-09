@@ -1,7 +1,7 @@
 package io.github.xfacthd.rsctrlunit.common.compat.morered;
 
-import commoble.morered.api.MoreRedAPI;
-import commoble.morered.api.WireConnector;
+//import commoble.morered.api.MoreRedAPI;
+//import commoble.morered.api.WireConnector;
 import io.github.xfacthd.rsctrlunit.RedstoneControllerUnit;
 import io.github.xfacthd.rsctrlunit.common.RCUContent;
 import io.github.xfacthd.rsctrlunit.common.blockentity.RedstoneHandler;
@@ -18,6 +18,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import java.util.Map;
 
+// FIXME: MoreRed maven is dead
 public final class MoreRedCompat {
     private static boolean loaded = false;
 
@@ -53,10 +54,10 @@ public final class MoreRedCompat {
         }
 
         private static void onCommonSetup(FMLCommonSetupEvent event) {
-            Map<Block, WireConnector> registry = MoreRedAPI.getCableConnectabilityRegistry();
-            registry.put(RCUContent.BLOCK_CONTROLLER.value(), RedstoneHandlerCableConnector.INSTANCE);
-            registry.put(RCUContent.BLOCK_ADC.value(), RedstoneHandlerCableConnector.INSTANCE);
-            registry.put(RCUContent.BLOCK_DAC.value(), RedstoneHandlerCableConnector.INSTANCE);
+            //Map<Block, WireConnector> registry = MoreRedAPI.getCableConnectabilityRegistry();
+            //registry.put(RCUContent.BLOCK_CONTROLLER.value(), RedstoneHandlerCableConnector.INSTANCE);
+            //registry.put(RCUContent.BLOCK_ADC.value(), RedstoneHandlerCableConnector.INSTANCE);
+            //registry.put(RCUContent.BLOCK_DAC.value(), RedstoneHandlerCableConnector.INSTANCE);
         }
 
         private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
@@ -66,7 +67,7 @@ public final class MoreRedCompat {
         }
 
         private static void registerChanneledPower(RegisterCapabilitiesEvent event, DeferredBlockEntity<? extends RedstoneHandler> blockEntity) {
-            event.registerBlockEntity(MoreRedAPI.CHANNELED_POWER_CAPABILITY, blockEntity.get(), RedstoneHandlerChanneledPowerSupplier::get);
+            //event.registerBlockEntity(MoreRedAPI.CHANNELED_POWER_CAPABILITY, blockEntity.get(), RedstoneHandlerChanneledPowerSupplier::get);
         }
     }
 

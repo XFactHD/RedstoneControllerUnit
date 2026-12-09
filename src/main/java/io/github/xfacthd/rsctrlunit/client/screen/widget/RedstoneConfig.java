@@ -12,8 +12,8 @@ import io.github.xfacthd.rsctrlunit.common.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -87,7 +87,7 @@ public final class RedstoneConfig {
     public void draw(GuiGraphicsExtractor graphics, Font font, Direction facing, PortConfig[] configs, int mouseX, int mouseY) {
         PortConfig cfg = configs[port];
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, x - FRAME_PADDING, y - FRAME_PADDING, WIDTH_PADDED, HEIGHT_PADDED);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, x - FRAME_PADDING, y - FRAME_PADDING, WIDTH_PADDED, HEIGHT_PADDED);
 
         graphics.text(font, TEXT_PORT_IDX[port], x + 4, y + 4, 0xFF000000, false);
 
@@ -107,7 +107,7 @@ public final class RedstoneConfig {
                 ClientUtils.drawButton(graphics, font, x + X_PIN_BTN_LEFT, y, WIDTH_PIN_BTN, HEIGHT, "<", single.pin() > 0, true, false, -1, mouseX, mouseY);
                 ClientUtils.drawButton(graphics, font, x + X_PIN_BTN_RIGHT, y, WIDTH_PIN_BTN, HEIGHT, ">", single.pin() < 7, true, false, 0, mouseX, mouseY);
 
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXT_FIELD, x + X_PIN_FIELD, y, WIDTH_PIN_FIELD, HEIGHT);
+                graphics.blitSprite(GuiPipeline.TEXTURED, TEXT_FIELD, x + X_PIN_FIELD, y, WIDTH_PIN_FIELD, HEIGHT);
                 graphics.centeredText(font, Integer.toString(single.pin()), x + X_PIN_FIELD + WIDTH_PIN_FIELD / 2, y + 4, 0xFFFFFFFF);
             }
             case BundledPortConfig bundle -> {
@@ -122,7 +122,9 @@ public final class RedstoneConfig {
         }
     }
 
-    public void drawTooltip(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY, PortConfig[] configs) {
+    public void extractTooltip(GuiGraphicsExtractor graphics, Font font, PortConfig[] configs) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (mouseX >= x + X_TYPE && mouseX < x + WIDTH && mouseY >= y && mouseY <= y + HEIGHT) {
             switch (configs[port]) {
                 case NonePortConfig ignored -> {

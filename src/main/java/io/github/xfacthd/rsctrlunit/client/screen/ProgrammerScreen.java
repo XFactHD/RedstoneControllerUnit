@@ -20,9 +20,10 @@ import io.github.xfacthd.rsctrlunit.common.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -192,13 +193,13 @@ public final class ProgrammerScreen extends CardInventoryContainerScreen<Program
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos + BACKGROUND_Y, IMAGE_WIDTH, IMAGE_HEIGHT - BACKGROUND_Y);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY, leftPos + INVENTORY_X, topPos + INVENTORY_Y, 7, 139, INVENTORY_WIDTH, INVENTORY_HEIGHT, 256, 256);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos + BACKGROUND_Y, IMAGE_WIDTH, IMAGE_HEIGHT - BACKGROUND_Y);
+        graphics.blit(GuiPipeline.TEXTURED, INVENTORY, leftPos + INVENTORY_X, topPos + INVENTORY_Y, 7, 139, INVENTORY_WIDTH, INVENTORY_HEIGHT, 256, 256);
         if (!forBlock) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_BACKGROUND, leftPos + INVENTORY_X, topPos + CARD_SLOT_Y, SLOT_SIZE, SLOT_SIZE);
+            graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_BACKGROUND, leftPos + INVENTORY_X, topPos + CARD_SLOT_Y, SLOT_SIZE, SLOT_SIZE);
             drawGhostCard(graphics, leftPos + INVENTORY_X + 1, topPos + CARD_SLOT_Y + 1);
         }
 
@@ -212,24 +213,13 @@ public final class ProgrammerScreen extends CardInventoryContainerScreen<Program
         graphics.text(font, codeInfo, descX, topPos + LINE_CODE_INFO, 0xFF404040, false);
 
         if (lastErrorMsg != null) {
-            drawMessage(graphics, LABEL_ERROR, lastErrorMsg);
+            extractMessage(graphics, LABEL_ERROR, lastErrorMsg);
         } else if (lastInfoMsg != null) {
-            drawMessage(graphics, LABEL_INFO, lastInfoMsg);
+            extractMessage(graphics, LABEL_INFO, lastInfoMsg);
         }
-    }
 
-    private void drawMessage(GuiGraphicsExtractor graphics, Component label, List<FormattedCharSequence> message) {
-        graphics.text(font, label, leftPos + LABEL_X, topPos + LINE_MESSAGE, 0xFF404040, false);
-        int y = topPos + LINE_MESSAGE;
-        for (FormattedCharSequence line : message) {
-            graphics.text(font, line, descX, y, 0xFF404040, false);
-            y += LINE_HEIGHT;
-        }
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (filePath != null && pathCropped && mouseX >= descX && mouseX < descX + maxPathWidth && mouseY >= topPos + LINE_FILE_PATH && mouseY < topPos + LINE_FILE_PATH + LINE_HEIGHT) {
             renderFixedTooltip(graphics, Component.literal(filePath.toString()), LINE_FILE_PATH);
         } else if (codeInfoFull != null && mouseX >= descX && mouseX < buttonX - PADDING && mouseY >= topPos + LINE_CODE_INFO && mouseY < topPos + LINE_CODE_INFO + LINE_HEIGHT) {
@@ -264,6 +254,15 @@ public final class ProgrammerScreen extends CardInventoryContainerScreen<Program
         }
     }
 
+    private void extractMessage(GuiGraphicsExtractor graphics, Component label, List<FormattedCharSequence> message) {
+        graphics.text(font, label, leftPos + LABEL_X, topPos + LINE_MESSAGE, 0xFF404040, false);
+        int y = topPos + LINE_MESSAGE;
+        for (FormattedCharSequence line : message) {
+            graphics.text(font, line, descX, y, 0xFF404040, false);
+            y += LINE_HEIGHT;
+        }
+    }
+
     private static boolean isInactiveHovered(Button button, int mouseX, int mouseY) {
         return !button.active &&
                 mouseX >= button.getX() &&
@@ -282,11 +281,24 @@ public final class ProgrammerScreen extends CardInventoryContainerScreen<Program
     }
 
     @Override
-    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack stack, Slot slot, @Nullable String countString) {
-        super.renderSlotContents(graphics, stack, slot, countString);
-        if (slot instanceof Lockable lockable && lockable.isLocked()) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK_ICON, slot.x + SLOT_SIZE_INNER - 5, slot.y + SLOT_SIZE_INNER - 7, 5, 7);
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : menu.slots) {
+            if (slot instanceof Lockable lockable && lockable.isLocked()) {
+                widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, SlotWidget.defaultTooltip(minecraft)) {
+                    @Override
+                    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+                        super.extractWidgetRenderState(graphics);
+                        if (slot.isActive()) {
+                            graphics.blitSprite(GuiPipeline.TEXTURED, LOCK_ICON, slot.x + SLOT_SIZE_INNER - 5, slot.y + SLOT_SIZE_INNER - 7, 5, 7);
+                        }
+                    }
+                });
+            } else {
+                widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, SlotWidget.defaultTooltip(minecraft)));
+            }
         }
+        setSlotWidgets(widgets);
     }
 
     @Override

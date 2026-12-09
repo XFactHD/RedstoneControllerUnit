@@ -3,8 +3,8 @@ package io.github.xfacthd.rsctrlunit.client.screen.widget;
 import io.github.xfacthd.rsctrlunit.common.util.Utils;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -18,8 +18,8 @@ public final class TabButton extends Button.Plain {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, pos.getSprite(selected), getX(), getY(), getWidth(), getHeight(), ARGB.white(alpha));
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, pos.getSprite(selected), getX(), getY(), getWidth(), getHeight(), ARGB.white(alpha));
         extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
     }
 

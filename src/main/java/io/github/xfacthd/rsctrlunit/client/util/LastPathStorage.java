@@ -5,7 +5,7 @@ import net.minecraft.util.Util;
 import net.neoforged.fml.loading.FMLPaths;
 import org.apache.commons.codec.digest.Sha2Crypt;
 import org.jetbrains.annotations.Nullable;
-import oshi.SystemInfo;
+import oshi.spi.SystemInfoFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -17,7 +17,7 @@ import java.util.List;
 
 public final class LastPathStorage {
     private static final String SYSTEM_UUID = Util.make(() -> {
-        String uuid = new SystemInfo().getHardware().getComputerSystem().getHardwareUUID();
+        String uuid = SystemInfoFactory.create().getHardware().getComputerSystem().getHardwareUUID();
         // Hash the system UUID just in case someone (accidentally) publishes a last-path file in a modpack
         return Sha2Crypt.sha256Crypt(uuid.getBytes(StandardCharsets.UTF_8), "$5$HashedHardwareIdAsSafeguard");
     });

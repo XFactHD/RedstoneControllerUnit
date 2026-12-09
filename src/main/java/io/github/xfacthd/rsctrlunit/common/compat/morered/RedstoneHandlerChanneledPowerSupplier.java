@@ -1,6 +1,6 @@
 package io.github.xfacthd.rsctrlunit.common.compat.morered;
 
-import commoble.morered.api.ChanneledPowerSupplier;
+//import commoble.morered.api.ChanneledPowerSupplier;
 import io.github.xfacthd.rsctrlunit.common.block.PlateBlock;
 import io.github.xfacthd.rsctrlunit.common.blockentity.RedstoneHandler;
 import io.github.xfacthd.rsctrlunit.common.util.property.RedstoneType;
@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-final class RedstoneHandlerChanneledPowerSupplier<T extends BlockEntity & RedstoneHandler> implements ChanneledPowerSupplier {
+final class RedstoneHandlerChanneledPowerSupplier<T extends BlockEntity & RedstoneHandler> /*implements ChanneledPowerSupplier*/ {
     private static final int BUNDLED_MAX_POWER = 31;
 
     private final T blockEntity;
@@ -22,7 +22,7 @@ final class RedstoneHandlerChanneledPowerSupplier<T extends BlockEntity & Redsto
         this.side = side;
     }
 
-    @Override
+    //@Override
     public int getPowerOnChannel(Level level, BlockPos wirePos, BlockState wireState, @Nullable Direction wireFace, int channel) {
         return blockEntity.getBundledOutput(side, channel) * BUNDLED_MAX_POWER;
     }

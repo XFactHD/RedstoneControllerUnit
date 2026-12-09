@@ -20,15 +20,14 @@ import io.github.xfacthd.rsctrlunit.common.redstone.port.PortConfig;
 import io.github.xfacthd.rsctrlunit.common.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -37,6 +36,7 @@ import org.jetbrains.annotations.UnknownNullability;
 import java.util.ArrayList;
 import java.util.List;
 
+// TODO: add proper highlight rendering on tabs and redstone config buttons
 public final class ControllerScreen extends CardInventoryContainerScreen<ControllerMenu> {
     private static final Identifier BACKGROUND = Utils.rl("background");
     private static final Identifier INVENTORY = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -272,44 +272,21 @@ public final class ControllerScreen extends CardInventoryContainerScreen<Control
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos + BACKGROUND_Y, IMAGE_WIDTH, IMAGE_HEIGHT - BACKGROUND_Y);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos + BACKGROUND_Y, IMAGE_WIDTH, IMAGE_HEIGHT - BACKGROUND_Y);
         switch (tab) {
-            case TAB_STATUS -> renderStatusTab(graphics, mouseX, mouseY);
-            case TAB_CODE -> renderCodeTab(graphics, mouseX, mouseY);
-            case TAB_REDSTONE -> renderRedstoneTab(graphics, mouseX, mouseY);
+            case TAB_STATUS -> extractStatusTab(graphics);
+            case TAB_CODE -> extractCodeTab(graphics);
+            case TAB_REDSTONE -> extractRedstoneTab(graphics);
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         if (tab == TAB_CODE) {
             graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
-        }
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
-        switch (tab) {
-            case TAB_STATUS -> {
-                for (Register reg : registers) {
-                    reg.extractTooltip(graphics, font, ramView, sfrView, mouseX, mouseY);
-                }
-                if (mouseX >= leftPos + INDICATOR_X && mouseX < leftPos + INDICATOR_X + INDICATOR_SIZE && mouseY >= topPos + INDICATOR_Y && mouseY < topPos + INDICATOR_Y + INDICATOR_SIZE) {
-                    Component tooltip = menu.isRunning() ? TOOLTIP_RUNNING : TOOLTIP_PAUSED;
-                    graphics.setTooltipForNextFrame(font, tooltip, mouseX, mouseY);
-                }
-            }
-            case TAB_CODE -> { }
-            case TAB_REDSTONE -> {
-                PortConfig[] configs = menu.getPortConfigs();
-                for (RedstoneConfig cfg : redstoneConfigs) {
-                    cfg.drawTooltip(graphics, font, mouseX, mouseY, configs);
-                }
-            }
         }
     }
 
@@ -328,7 +305,7 @@ public final class ControllerScreen extends CardInventoryContainerScreen<Control
             PortConfig[] configs = menu.getPortConfigs();
             for (RedstoneConfig config : redstoneConfigs) {
                 if (config.mouseClicked(event, configs)) {
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                     return true;
                 }
             }
@@ -383,7 +360,7 @@ public final class ControllerScreen extends CardInventoryContainerScreen<Control
     }
 
     private static int scroll(int offset, double scrollOffset, int codeSize, int frameSize) {
-        return (int) Mth.clamp(offset - scrollOffset * 2, 0, Math.max(codeSize - (frameSize - 4), 0));
+        return (int) Math.clamp(offset - scrollOffset * 2, 0, Math.max(codeSize - (frameSize - 4), 0));
     }
 
     @Override
@@ -402,10 +379,10 @@ public final class ControllerScreen extends CardInventoryContainerScreen<Control
         float freeScrollWidth = barSize - SCROLL_BAR_HEIGHT;
         float factor = ((float) mousePos - origin - (SCROLL_BAR_HEIGHT / 2F)) / freeScrollWidth;
         float size = codeSize - (barSize - 4);
-        return (int) Mth.clamp(factor * size, 0, Math.max(size, 0));
+        return (int) Math.clamp(factor * size, 0, Math.max(size, 0));
     }
 
-    private void renderDisassembly(GuiGraphicsExtractor graphics, boolean renderCursor) {
+    private void extractDisassembly(GuiGraphicsExtractor graphics, boolean renderCursor) {
         graphics.text(font, TITLE_DISASSEMBLY, leftPos + DISASSEMBLY_X, topPos + TITLE_Y, 0xFF404040, false);
 
         int x = leftPos + DISASSEMBLY_X;
@@ -413,17 +390,17 @@ public final class ControllerScreen extends CardInventoryContainerScreen<Control
         int width = vertScrollBar ? DISASSEMBLY_WIDTH_VERT_SCROLL : DISASSEMBLY_WIDTH;
         int height = horScrollBar ? DISASSEMBLY_HEIGHT_HOR_SCROLL : DISASSEMBLY_HEIGHT;
         if (vertScrollBar) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CODE_BACKGROUND, x + width, y, SCROLL_BAR_WIDTH + 2, height);
+            graphics.blitSprite(GuiPipeline.TEXTURED, CODE_BACKGROUND, x + width, y, SCROLL_BAR_WIDTH + 2, height);
             int off = (int) ((float) codeVertOffset / (codeHeight - height + 4) * (height - 2 - SCROLL_BAR_HEIGHT));
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CODE_SCROLLER_VERT, x + width + 1, y + 1 + off, SCROLL_BAR_WIDTH, SCROLL_BAR_HEIGHT);
+            graphics.blitSprite(GuiPipeline.TEXTURED, CODE_SCROLLER_VERT, x + width + 1, y + 1 + off, SCROLL_BAR_WIDTH, SCROLL_BAR_HEIGHT);
         }
         if (horScrollBar) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CODE_BACKGROUND, x, y + height, width, SCROLL_BAR_WIDTH + 2);
+            graphics.blitSprite(GuiPipeline.TEXTURED, CODE_BACKGROUND, x, y + height, width, SCROLL_BAR_WIDTH + 2);
             int off = (int) ((float) codeHorOffset / (codeWidth - width + 4) * (width - 2 - SCROLL_BAR_HEIGHT));
             //noinspection SuspiciousNameCombination
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CODE_SCROLLER_HOR, x + 1 + off, y + height + 1, SCROLL_BAR_HEIGHT, SCROLL_BAR_WIDTH);
+            graphics.blitSprite(GuiPipeline.TEXTURED, CODE_SCROLLER_HOR, x + 1 + off, y + height + 1, SCROLL_BAR_HEIGHT, SCROLL_BAR_WIDTH);
         }
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CODE_BACKGROUND, x, y, width, height);
+        graphics.blitSprite(GuiPipeline.TEXTURED, CODE_BACKGROUND, x, y, width, height);
 
         graphics.enableScissor(x + 2, y + 2, x + width - 2, y + height - 2);
         x += 2;
@@ -441,9 +418,9 @@ public final class ControllerScreen extends CardInventoryContainerScreen<Control
         graphics.disableScissor();
     }
 
-    private void renderStatusTab(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void extractStatusTab(GuiGraphicsExtractor graphics) {
         graphics.text(font, TITLE_REGISTERS, leftPos + REGISTER_X, topPos + TITLE_Y, 0xFF404040, false);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, REGISTERS, leftPos + REGISTER_X, topPos + REGISTER_Y, 0, 0, REGISTER_WIDTH, REGISTER_HEIGHT, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, REGISTERS, leftPos + REGISTER_X, topPos + REGISTER_Y, 0, 0, REGISTER_WIDTH, REGISTER_HEIGHT, 256, 256);
         for (Register reg : registers) {
             reg.extract(graphics, font, ramView, sfrView);
         }
@@ -456,16 +433,24 @@ public final class ControllerScreen extends CardInventoryContainerScreen<Control
 
         boolean running = menu.isRunning();
         Identifier indicator = running ? INDICATOR_RUNNING : INDICATOR_STOPPED;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, indicator, leftPos + INDICATOR_X, topPos + INDICATOR_Y, INDICATOR_SIZE, INDICATOR_SIZE);
+        graphics.blitSprite(GuiPipeline.TEXTURED, indicator, leftPos + INDICATOR_X, topPos + INDICATOR_Y, INDICATOR_SIZE, INDICATOR_SIZE);
 
-        renderDisassembly(graphics, true);
+        extractDisassembly(graphics, true);
+
+        for (Register reg : registers) {
+            reg.extractTooltip(graphics, font, ramView, sfrView);
+        }
+        if (graphics.mouseX() >= leftPos + INDICATOR_X && graphics.mouseX() < leftPos + INDICATOR_X + INDICATOR_SIZE && graphics.mouseY() >= topPos + INDICATOR_Y && graphics.mouseY() < topPos + INDICATOR_Y + INDICATOR_SIZE) {
+            Component tooltip = menu.isRunning() ? TOOLTIP_RUNNING : TOOLTIP_PAUSED;
+            graphics.setTooltipForNextFrame(font, tooltip, graphics.mouseX(), graphics.mouseY());
+        }
     }
 
-    private void renderCodeTab(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void extractCodeTab(GuiGraphicsExtractor graphics) {
         Component program = Component.translatable(LABEL_PROGRAM_KEY, menu.getCode().displayName());
         graphics.text(font, program, leftPos + INVENTORY_X, topPos + LABEL_PROGRAM_Y, 0xFF404040, false);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_BACKGROUND, leftPos + INVENTORY_X, topPos + CARD_SLOT_Y, SLOT_SIZE, SLOT_SIZE);
+        graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_BACKGROUND, leftPos + INVENTORY_X, topPos + CARD_SLOT_Y, SLOT_SIZE, SLOT_SIZE);
         Slot slot = menu.slots.getFirst();
         if (slot.hasItem()) {
             Code code = slot.getItem().get(RCUContent.COMPONENT_TYPE_CODE);
@@ -477,17 +462,17 @@ public final class ControllerScreen extends CardInventoryContainerScreen<Control
         }
         drawGhostCard(graphics, leftPos + INVENTORY_X + 1, topPos + CARD_SLOT_Y + 1);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY, leftPos + INVENTORY_X, topPos + INVENTORY_Y, 7, 139, INVENTORY_WIDTH, INVENTORY_HEIGHT, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, INVENTORY, leftPos + INVENTORY_X, topPos + INVENTORY_Y, 7, 139, INVENTORY_WIDTH, INVENTORY_HEIGHT, 256, 256);
 
-        renderDisassembly(graphics, false);
+        extractDisassembly(graphics, false);
     }
 
-    private void renderRedstoneTab(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void extractRedstoneTab(GuiGraphicsExtractor graphics) {
         int x = leftPos + REDSTONE_CFG_X;
         int y = topPos + REDSTONE_HEADER_Y;
         int xBg = x - RedstoneConfig.FRAME_PADDING;
         int yBg = y - RedstoneConfig.FRAME_PADDING;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RedstoneConfig.BACKGROUND, xBg, yBg, RedstoneConfig.WIDTH_PADDED, RedstoneConfig.HEIGHT_PADDED);
+        graphics.blitSprite(GuiPipeline.TEXTURED, RedstoneConfig.BACKGROUND, xBg, yBg, RedstoneConfig.WIDTH_PADDED, RedstoneConfig.HEIGHT_PADDED);
 
         graphics.text(font, TABLE_HEADER_PORT, x + 4, y + 4, 0xFF000000, false);
         graphics.text(font, TABLE_HEADER_SIDE, x + RedstoneConfig.X_SIDE + 4, y + 4, 0xFF000000, false);
@@ -498,7 +483,8 @@ public final class ControllerScreen extends CardInventoryContainerScreen<Control
         Direction facing = menu.getFacing();
         PortConfig[] configs = menu.getPortConfigs();
         for (RedstoneConfig config : redstoneConfigs) {
-            config.draw(graphics, font, facing, configs, mouseX, mouseY);
+            config.draw(graphics, font, facing, configs, graphics.mouseX(), graphics.mouseY());
+            config.extractTooltip(graphics, font, configs);
         }
     }
 
@@ -508,14 +494,14 @@ public final class ControllerScreen extends CardInventoryContainerScreen<Control
                 .filter(Hideable.class::isInstance)
                 .map(Hideable.class::cast)
                 .forEach(slot -> slot.setActive(tab == TAB_CODE));
-        buttonLoad.visible = tab == TAB_CODE;
-        buttonSave.visible = tab == TAB_CODE;
-        buttonClear.visible = tab == TAB_CODE;
-        buttonPauseResume.visible = tab == TAB_STATUS;
-        buttonStep.visible = tab == TAB_STATUS;
-        buttonReset.visible = tab == TAB_STATUS;
-        buttonEditPortMap.visible = tab == TAB_REDSTONE;
-        buttonTogglePortMap.visible = tab == TAB_REDSTONE;
+        buttonLoad.setVisible(tab == TAB_CODE);
+        buttonSave.setVisible(tab == TAB_CODE);
+        buttonClear.setVisible(tab == TAB_CODE);
+        buttonPauseResume.setVisible(tab == TAB_STATUS);
+        buttonStep.setVisible(tab == TAB_STATUS);
+        buttonReset.setVisible(tab == TAB_STATUS);
+        buttonEditPortMap.setVisible(tab == TAB_REDSTONE);
+        buttonTogglePortMap.setVisible(tab == TAB_REDSTONE);
     }
 
     private void editPortMap() {

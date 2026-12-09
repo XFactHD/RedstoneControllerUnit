@@ -3,11 +3,9 @@ package io.github.xfacthd.rsctrlunit.client.screen.widget;
 import io.github.xfacthd.rsctrlunit.client.screen.ControllerScreen;
 import io.github.xfacthd.rsctrlunit.common.net.payload.serverbound.ServerboundControllerActionPayload;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 
@@ -30,39 +28,9 @@ public final class ActionButton extends Button.Plain {
         return new Builder(message);
     }
 
-    public static final class Builder extends Button.Builder {
+    public static final class Builder extends Button.Builder<Builder> {
         private Builder(Component message) {
             super(message, _ -> { });
-        }
-
-        @Override
-        public Builder pos(int x, int y) {
-            return (Builder) super.pos(x, y);
-        }
-
-        @Override
-        public Builder width(int width) {
-            return (Builder) super.width(width);
-        }
-
-        @Override
-        public Builder size(int width, int height) {
-            return (Builder) super.size(width, height);
-        }
-
-        @Override
-        public Builder bounds(int x, int y, int width, int height) {
-            return (Builder) super.bounds(x, y, width, height);
-        }
-
-        @Override
-        public Builder tooltip(@Nullable Tooltip tooltip) {
-            return (Builder) super.tooltip(tooltip);
-        }
-
-        @Override
-        public Builder createNarration(CreateNarration createNarration) {
-            return (Builder) super.createNarration(createNarration);
         }
 
         @Override

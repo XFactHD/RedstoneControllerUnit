@@ -51,11 +51,11 @@ public sealed class Register {
         graphics.text(font, String.format(Locale.ROOT, valFormat, value), x + 2, y + 2, 0xFF000000, false);
     }
 
-    public void extractTooltip(GuiGraphicsExtractor graphics, Font font, byte[] ram, byte[] sfr, int mouseX, int mouseY) {
-        if (tooltipRect.contains(mouseX, mouseY)) {
+    public void extractTooltip(GuiGraphicsExtractor graphics, Font font, byte[] ram, byte[] sfr) {
+        if (tooltipRect.contains(graphics.mouseX(), graphics.mouseY())) {
             int addr = address.applyAsInt(ram, sfr);
             Component text = Component.literal(String.format(Locale.ROOT, "%s: 0x%02X", name, addr));
-            graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, text, graphics.mouseX(), graphics.mouseY());
         }
     }
 
@@ -101,7 +101,7 @@ public sealed class Register {
         }
 
         @Override // Unaddressable -> no tooltip
-        public void extractTooltip(GuiGraphicsExtractor graphics, Font font, byte[] ram, byte[] sfr, int mouseX, int mouseY) { }
+        public void extractTooltip(GuiGraphicsExtractor graphics, Font font, byte[] ram, byte[] sfr) { }
     }
 
     public static final class StatusWord extends Register {
@@ -121,9 +121,9 @@ public sealed class Register {
         }
 
         @Override
-        public void extractTooltip(GuiGraphicsExtractor graphics, Font font, byte[] ram, byte[] sfr, int mouseX, int mouseY) {
-            if (tooltipRect.contains(mouseX, mouseY)) {
-                int relX = mouseX - x;
+        public void extractTooltip(GuiGraphicsExtractor graphics, Font font, byte[] ram, byte[] sfr) {
+            if (tooltipRect.contains(graphics.mouseX(), graphics.mouseY())) {
+                int relX = graphics.mouseX() - x;
                 int digit = relX / 9;
                 if (relX >= 0 && digit >= 0) {
                     String label = switch (digit) {
@@ -137,10 +137,10 @@ public sealed class Register {
                         case 7 -> "P";
                         default -> throw new IllegalStateException();
                     };
-                    graphics.setTooltipForNextFrame(font, Component.literal(label), mouseX, mouseY);
+                    graphics.setTooltipForNextFrame(font, Component.literal(label), graphics.mouseX(), graphics.mouseY());
                     return;
                 }
-                super.extractTooltip(graphics, font, ram, sfr, mouseX, mouseY);
+                super.extractTooltip(graphics, font, ram, sfr);
             }
         }
 

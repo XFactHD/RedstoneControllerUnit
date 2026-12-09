@@ -9,8 +9,8 @@ public final class CustomSlot extends Slot implements Hideable, Lockable {
     private final boolean locked;
     private boolean active = true;
 
-    public CustomSlot(Container inv, int slot, int x, int y, boolean locked) {
-        super(inv, slot, x, y);
+    public CustomSlot(Container inv, int slot, int x, int y, boolean locked, Section section) {
+        super(inv, slot, x, y, section);
         this.locked = locked;
     }
 

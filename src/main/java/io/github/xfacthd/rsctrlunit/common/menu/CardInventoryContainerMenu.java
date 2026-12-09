@@ -33,7 +33,7 @@ public abstract class CardInventoryContainerMenu extends AbstractContainerMenu {
 
         if (slotCfg.hasCardSlot) {
             this.cardContainer = new SimpleContainer(1);
-            this.cardSlot = addSlot(new CustomSlot(cardContainer, 0, slotCfg.cardX, slotCfg.cardY, false));
+            this.cardSlot = addSlot(new CustomSlot(cardContainer, 0, slotCfg.cardX, slotCfg.cardY, false, Slot.Section.CONTAINER));
         } else {
             this.cardContainer = null;
             this.cardSlot = null;
@@ -43,12 +43,12 @@ public abstract class CardInventoryContainerMenu extends AbstractContainerMenu {
         int y = slotCfg.invY;
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
-                addSlot(new CustomSlot(inventory, col + row * 9 + 9, x + col * 18, y, false));
+                addSlot(new CustomSlot(inventory, col + row * 9 + 9, x + col * 18, y, false, Slot.Section.INVENTORY));
             }
             y += 18;
         }
         for (int col = 0; col < 9; ++col) {
-            addSlot(new CustomSlot(inventory, col, x + col * 18, y + 4, slotCfg.hotbarSlotLocked.test(col)));
+            addSlot(new CustomSlot(inventory, col, x + col * 18, y + 4, slotCfg.hotbarSlotLocked.test(col), Slot.Section.HOTBAR));
         }
     }
 

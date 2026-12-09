@@ -9,7 +9,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class DeferredBlockEntity<T extends BlockEntity> extends DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> {
     private DeferredBlockEntity(ResourceKey<BlockEntityType<?>> key) {
-        super(key);
+        super(Registries.BLOCK_ENTITY_TYPE, key);
     }
 
     public static <T extends BlockEntity> DeferredBlockEntity<T> createBlockEntity(Identifier name) {

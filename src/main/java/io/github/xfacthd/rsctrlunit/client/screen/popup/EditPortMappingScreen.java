@@ -7,9 +7,9 @@ import io.github.xfacthd.rsctrlunit.common.redstone.RedstoneInterface;
 import io.github.xfacthd.rsctrlunit.common.redstone.port.PortMapping;
 import io.github.xfacthd.rsctrlunit.common.util.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -86,17 +86,17 @@ public final class EditPortMappingScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         extractTransparentBackground(graphics);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, WIDTH, HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, WIDTH, HEIGHT);
         graphics.text(font, title, leftPos + TITLE_X, topPos + TITLE_Y, 0x404040, false);
 
         int x = leftPos + ENTRY_X;
         for (int i = 0; i < 4; i++) {
             int y = topPos + ENTRY_TOP_Y + RedstoneConfig.HEIGHT_PADDED * i;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RedstoneConfig.BACKGROUND, x, y, ENTRY_WIDTH, RedstoneConfig.HEIGHT_PADDED);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RedstoneConfig.TEXT_FIELD, leftPos + DIR_FIELD_X, y + SMALL_PADDING, DIR_FIELD_WIDTH, RedstoneConfig.HEIGHT);
+            graphics.blitSprite(GuiPipeline.TEXTURED, RedstoneConfig.BACKGROUND, x, y, ENTRY_WIDTH, RedstoneConfig.HEIGHT_PADDED);
+            graphics.blitSprite(GuiPipeline.TEXTURED, RedstoneConfig.TEXT_FIELD, leftPos + DIR_FIELD_X, y + SMALL_PADDING, DIR_FIELD_WIDTH, RedstoneConfig.HEIGHT);
 
             graphics.text(font, RedstoneConfig.TEXT_PORT_IDX[i], x + ENTRY_TEXT_PADDING, y + ENTRY_TEXT_PADDING, 0xFF000000, false);
             Direction dir = PortMapping.getPortSide(screen.getMenu().getFacing(), mapping[i]);

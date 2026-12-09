@@ -102,7 +102,7 @@ repositories {
 
 dependencies {
     implementation("curse.maven:atlasviewer-633577:${atlasviewer_coord}")
-    compileOnly("net.commoble.morered:morered-${morered_mc_version}:${morered_version}")
+    //compileOnly("net.commoble.morered:morered-${morered_mc_version}:${morered_version}")
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.7.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -137,7 +137,7 @@ publishing {
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            url = "file://${project.projectDir}/repo"
         }
     }
 }

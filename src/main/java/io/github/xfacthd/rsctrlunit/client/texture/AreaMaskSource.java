@@ -6,7 +6,6 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.xfacthd.rsctrlunit.RedstoneControllerUnit;
-import io.github.xfacthd.rsctrlunit.common.util.Utils;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
@@ -44,7 +43,6 @@ public record AreaMaskSource(Identifier src, Identifier sprite, int x, int y, in
         }
         return DataResult.success(res);
     });
-    public static final Identifier ID = Utils.rl("mask");
 
     @Override
     public void run(ResourceManager manager, Output out) {
