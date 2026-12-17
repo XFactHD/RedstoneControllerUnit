@@ -1,6 +1,5 @@
 package io.github.xfacthd.rsctrlunit.common.datagen.provider;
 
-import io.github.xfacthd.rsctrlunit.RedstoneControllerUnit;
 import io.github.xfacthd.rsctrlunit.common.RCUContent;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -15,7 +14,7 @@ import java.util.stream.Stream;
 
 public final class RCUItemModelProvider extends ModelProvider {
     public RCUItemModelProvider(PackOutput output) {
-        super(output, RedstoneControllerUnit.MOD_ID);
+        super(output);
     }
 
     @Override

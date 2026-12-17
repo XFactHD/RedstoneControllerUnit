@@ -1,14 +1,12 @@
 package io.github.xfacthd.rsctrlunit.common.block;
 
 import io.github.xfacthd.rsctrlunit.common.blockentity.RedstoneHandler;
-import io.github.xfacthd.rsctrlunit.common.util.Utils;
 import io.github.xfacthd.rsctrlunit.common.util.property.RedstoneType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,24 +80,15 @@ public abstract class PlateBlock extends Block implements EntityBlock {
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block adjBlock, @Nullable Orientation orientation, boolean moved) {
+        if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof RedstoneHandler be)) {
+            return;
+        }
         // FIXME: the whole Orientation thing makes zero sense and iterating the four directions is stupid...
         Direction.Axis axis = getFacing(state).getAxis();
         for (Direction dir : DIRECTIONS) {
             if (dir.getAxis() != axis) {
-                onNeighborChange(state, level, pos, pos.relative(dir));
+                be.handleNeighborUpdate(pos.relative(dir), dir);
             }
-        }
-    }
-
-    @Override
-    public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos adjPos) {
-        if (level.isClientSide()) {
-            return;
-        }
-
-        Direction side = Utils.getDirection(pos, adjPos);
-        if (side.getAxis() != getFacing(state).getAxis() && level.getBlockEntity(pos) instanceof RedstoneHandler be) {
-            be.handleNeighborUpdate(adjPos, side);
         }
     }
 

@@ -35,7 +35,7 @@ public final class AnalogToDigitalConverterBlockEntity extends RedstoneHandlerBl
             lastInput = level().getSignal(adjPos, side.getOpposite());
             setChangedWithoutSignalUpdate();
             BlockPos updPos = worldPosition.relative(orientation.getOpposite());
-            level().getBlockState(updPos).onNeighborChange(level(), updPos, worldPosition);
+            level().neighborChanged(updPos, getBlockState().getBlock(), null);
         }
     }
 

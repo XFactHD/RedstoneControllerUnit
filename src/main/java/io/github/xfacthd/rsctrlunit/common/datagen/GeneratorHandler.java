@@ -27,11 +27,11 @@ public final class GeneratorHandler {
     }
 
     private static void onGatherData(final GatherDataEvent.Client event) {
-        event.createProvider(RCUSpriteSourceProvider::new);
-        event.createProvider(RCUBlockStateProvider::new);
-        event.createProvider(RCUItemModelProvider::new);
-        event.createProvider(RCULanguageProvider::new);
+        event.addProvider(RCUSpriteSourceProvider::new);
+        event.addProvider(RCUBlockStateProvider::new);
+        event.addProvider(RCUItemModelProvider::new);
+        event.addProvider(RCULanguageProvider::new);
 
-        event.createProvider(RCUBlockTagsProvider::new);
+        event.addProvider(RCUBlockTagsProvider::new);
     }
 }

@@ -39,7 +39,7 @@ public final class ActionButton extends Button.Plain {
         }
 
         @Override
-        public Button build(Function<Button.Builder, Button> builder) {
+        public Button build(Function<? super Builder, Button> builder) {
             throw new UnsupportedOperationException();
         }
 

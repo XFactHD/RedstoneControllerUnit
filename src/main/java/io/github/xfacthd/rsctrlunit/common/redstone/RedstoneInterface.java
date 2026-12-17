@@ -156,12 +156,8 @@ public final class RedstoneInterface {
 
     private void updateNeighborOnSide(Direction side, boolean bundled) {
         BlockPos adjPos = be.getBlockPos().relative(side);
-        if (bundled) {
-            be.level().getBlockState(adjPos).onNeighborChange(be.level(), adjPos, be.getBlockPos());
-        } else {
-            // FIXME: the whole Orientation thing makes zero sense...
-            be.level().neighborChanged(adjPos, be.getBlockState().getBlock(), null);
-        }
+        // FIXME: the whole Orientation thing makes zero sense...
+        be.level().neighborChanged(adjPos, be.getBlockState().getBlock(), null);
     }
 
     public BlockState updateStateFromConfigs(BlockState state) {

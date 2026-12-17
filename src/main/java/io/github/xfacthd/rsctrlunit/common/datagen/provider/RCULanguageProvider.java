@@ -1,6 +1,5 @@
 package io.github.xfacthd.rsctrlunit.common.datagen.provider;
 
-import io.github.xfacthd.rsctrlunit.RedstoneControllerUnit;
 import io.github.xfacthd.rsctrlunit.client.screen.ControllerScreen;
 import io.github.xfacthd.rsctrlunit.client.screen.ProgrammerScreen;
 import io.github.xfacthd.rsctrlunit.client.screen.popup.EditPortMappingScreen;
@@ -21,7 +20,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 
 public final class RCULanguageProvider extends LanguageProvider {
     public RCULanguageProvider(PackOutput output) {
-        super(output, RedstoneControllerUnit.MOD_ID, "en_us");
+        super(output, "en_us");
     }
 
     @Override

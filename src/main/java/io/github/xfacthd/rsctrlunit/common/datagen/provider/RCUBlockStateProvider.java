@@ -1,7 +1,6 @@
 package io.github.xfacthd.rsctrlunit.common.datagen.provider;
 
 import com.mojang.math.Quadrant;
-import io.github.xfacthd.rsctrlunit.RedstoneControllerUnit;
 import io.github.xfacthd.rsctrlunit.client.model.UnbakedControllerModel;
 import io.github.xfacthd.rsctrlunit.client.model.UnbakedControllerModelBuilder;
 import io.github.xfacthd.rsctrlunit.common.RCUContent;
@@ -42,7 +41,7 @@ public final class RCUBlockStateProvider extends ModelProvider {
     private static final ModelTemplate CONVERTER = new ModelTemplate(Optional.of(CONVERTER_BASE), Optional.empty(), DIR_OVERLAY);
 
     public RCUBlockStateProvider(PackOutput output) {
-        super(output, RedstoneControllerUnit.MOD_ID);
+        super(output);
     }
 
     @Override

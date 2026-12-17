@@ -1,6 +1,5 @@
 package io.github.xfacthd.rsctrlunit.common.datagen.provider;
 
-import io.github.xfacthd.rsctrlunit.RedstoneControllerUnit;
 import io.github.xfacthd.rsctrlunit.client.texture.AreaMaskSource;
 import io.github.xfacthd.rsctrlunit.common.util.Utils;
 import net.minecraft.core.HolderLookup;
@@ -13,8 +12,8 @@ import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import java.util.concurrent.CompletableFuture;
 
 public final class RCUSpriteSourceProvider extends SpriteSourceProvider {
-    public RCUSpriteSourceProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, RedstoneControllerUnit.MOD_ID);
+    public RCUSpriteSourceProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries);
     }
 
     @Override
